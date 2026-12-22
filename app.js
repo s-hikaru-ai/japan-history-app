@@ -430,14 +430,13 @@ const measure = () => {
 };
 
 /* ══ 6. 解説 ══ */
-/* ── 詳細解説（出来事・都道府県で共通） ── 書かれている項目だけを並べる */
+/* ── 詳細解説（出来事・都道府県で共通） ── 書かれている項目だけを並べる（1つもなければ何も出さない） */
 const detailHTML = o => {
   const text = (k, name, cls) => o[k] ? `<section class="${cls}"><h4>${name}</h4><p>${esc(o[k])}</p></section>` : "";
   const people = arr(o.keyPersons), prefs = arr(o.relatedPrefIds).filter(k => PREF[k] || console.warn("未定義の都道府県キー:", k));
   return (text("background", "背景", "b")
     + (people.length ? `<section class="k"><h4>人物</h4><div class="fudas">${people.map(p => `<span class="fuda">${esc(p)}</span>`).join("")}</div></section>` : "")
-    + text("impact", "影響", "i") + text("trivia", "豆知識", "v")
-    || `<p class="none">背景や人物などの詳しい解説は準備中です。</p>`)
+    + text("impact", "影響", "i") + text("trivia", "豆知識", "v"))
     + (prefs.length ? `<section class="p"><h4>関連地</h4><div class="prefs">${prefs.map(k => `<button data-go="${esc(k)}">${esc(PREF[k].name)}</button>`).join("")}</div></section>` : "");
 };
 let evOpen = false; // 出来事の詳細を開いたままにするか（年を送っても保つ）
@@ -502,10 +501,10 @@ const drawRegion = () => {
   if (built !== region) { // 県が変わったときだけ組み立て直す（開いた詳細を保つため）
     built = region; openItem = null;
     $("rName").textContent = `${p.name}の歴史`;
-    $("rLead").textContent = (p.oldNames ? `旧国名　${p.oldNames}。` : "") + (items.length ? "項目を選ぶと詳しい解説が開き、地図がその時代へ移ります。" : "");
+    $("rLead").textContent = (p.oldNames ? `旧国名　${p.oldNames}。` : "") + (items.length ? `項目を選ぶと${items.some(isDetailed) ? "詳しい解説" : "全文"}が開き、地図がその時代へ移ります。` : "");
     $("rEmpty").hidden = !!items.length; $("rEmpty").innerHTML = `<b>${SOON}</b>${esc(p.name)}の歴史は、まだ登録されていません。`;
     $("rList").hidden = !items.length;
-    $("rList").innerHTML = items.map((e, i) => `<li><button class="hd" data-i="${i}" aria-expanded="false" aria-controls="rf${i}"><span class="m">${esc(eras[eraAt(e.eraId)].name)}<b>${esc(e.year)}</b></span><span class="t">${esc(e.title)}</span><span class="d">${esc(e.desc)}</span></button><div class="fold" id="rf${i}"><div><div class="maki">${detailHTML(e)}<button class="seeMap">この時代の地図を見る</button></div></div></div></li>`).join("");
+    $("rList").innerHTML = items.map((e, i) => `<li><button class="hd" data-i="${i}" aria-expanded="false" aria-controls="rf${i}"><span class="m">${esc(eras[eraAt(e.eraId)].name)}<b>${esc(e.year)}</b></span><span class="t">${esc(e.title)}</span><span class="d">${esc(e.desc)}</span></button><div class="fold" id="rf${i}"><div>${detailHTML(e) && `<div class="maki">${detailHTML(e)}</div>`}<button class="seeMap">この時代の地図を見る</button></div></div></li>`).join("");
     $("rNote").hidden = !p.note; $("rNote").textContent = p.note || "";
   }
   const back = trail.at(-1); $("rBack").hidden = !back; $("rBack").textContent = back ? `← ${PREF[back].name}へ戻る` : "";

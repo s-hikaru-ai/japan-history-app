@@ -180,7 +180,7 @@ text{font-family:var(--mincho);paint-order:stroke;stroke-linejoin:round;pointer-
 /* 詳細解説：和紙の巻紙を広げるように開く */
 .fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),visibility .45s}
 .fold.open{grid-template-rows:1fr;visibility:visible}
-.fold>div{overflow:hidden}
+.fold>div{overflow:hidden}#evDetail:empty{display:none}
 .maki{margin:4px 0 12px;padding:14px 14px 16px;background:linear-gradient(90deg,#e9d8ae,#fbf5e3 5%,#fdf9ec 50%,#fbf5e3 95%,#e9d8ae);border-block:4px double var(--kuchiba)}
 #rList .maki{margin-inline:8px}
 .maki section{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
@@ -196,7 +196,7 @@ text{font-family:var(--mincho);paint-order:stroke;stroke-linejoin:round;pointer-
 .prefs button,.seeMap{min-height:44px;padding:0 13px;border:1px solid var(--kuchiba);border-radius:3px;background:#fffaf0;font-size:15px;color:var(--ai)}
 .prefs button:hover,.seeMap:hover{background:#ffe9ae}
 .none{color:var(--sumi2)}
-.seeMap{display:none;margin-top:16px;width:100%;background:var(--ai);color:#fff3d0;border-color:var(--ai)}
+.seeMap{display:none;margin:4px 8px 12px;width:calc(100% - 16px);background:var(--ai);color:#fff3d0;border-color:var(--ai)}
 #evMore{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:46px;margin-top:12px;border:1px solid var(--kuchiba);border-radius:3px;background:#f1e2bb;font:400 19px/1 var(--fude);color:var(--enji)}
 #evMore:hover{background:#ffe9ae}#evMore::after{margin-top:-5px}#evMore[aria-expanded=true]::after{margin-top:5px}
 #pE .fold.open{margin-top:12px}
