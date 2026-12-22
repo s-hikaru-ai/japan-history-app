@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本史 勢力図と出来事アーカイブ</title>
+<meta name="description" content="旧石器時代から現代までの日本史を、和紙の古地図風の地図でたどるアーカイブ。時代ごとの勢力図と出来事、47都道府県の歴史を検索して読めます。">
+<meta property="og:title" content="日本史 勢力図と出来事アーカイブ">
+<meta property="og:description" content="時代ごとの勢力図と出来事、47都道府県の歴史を地図でたどる。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#16283a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2316283a'/%3E%3Cpath d='M16 4 23 10H21V13L26 18H23V22H9V18H6L11 13V10H9ZM5 23H27L29 28H3Z' fill='%23c9a55a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Yuji+Syuku&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="boot" role="status">歴史の扉を開いています…</div>
+<noscript>このページは JavaScript を使います。ブラウザの設定で JavaScript を有効にしてください。</noscript>
+<div id="app">
+<header>
+  <h1>日本史 勢力図と出来事アーカイブ</h1>
+  <div id="find" role="search">
+    <svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
+    <input id="q" type="search" placeholder="出来事・人物・県名で検索" aria-label="出来事・人物・都道府県を検索" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits">
+    <button id="qx" aria-label="検索を消す" hidden>×</button>
+    <div id="hits" role="listbox" aria-label="検索結果" hidden></div>
+  </div>
+  <div id="acts">
+    <div><button id="fbtn" aria-expanded="false" aria-controls="fpop">絞り込み</button>
+      <div id="fpop" class="pop" hidden>
+        <h2>重要度</h2><div class="chips" id="fimp" role="group" aria-label="重要度"></div>
+        <h2>分類（複数選べます）</h2><div class="chips" id="fcat" role="group" aria-label="分類"></div>
+        <p id="fnum" aria-live="polite"></p><button id="fclr">条件を消す</button>
+      </div></div>
+    <div><button id="lbtn" aria-expanded="false" aria-controls="lpop">地図の表示</button>
+      <div id="lpop" class="pop" hidden>
+        <h2>地図に出すもの</h2><div id="layers" role="group" aria-label="地図の表示切り替え"></div>
+        <h2>データを作る人向け</h2><button id="pick" aria-pressed="false">クリックした地点の座標を調べる</button>
+      </div></div>
+    <button id="share">リンクをコピー</button>
+  </div>
+</header>
+
+<main id="map" aria-label="日本地図">
+  <svg id="svg" role="group" aria-label="選択中の年代の勢力図">
+    <defs>
+      <linearGradient id="gLand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8f1da"/><stop offset="1" stop-color="#dfcda0"/></linearGradient>
+      <radialGradient id="gHalo"><stop offset="0" stop-color="#fff0b0"/><stop offset=".45" stop-color="#e2b64c" stop-opacity=".65"/><stop offset="1" stop-color="#e2b64c" stop-opacity="0"/></radialGradient>
+      <clipPath id="cLand"><path id="pClip"/></clipPath>
+    </defs>
+    <g id="base"></g>
+    <g id="lTerr" clip-path="url(#cLand)"></g>
+    <g id="lNature" clip-path="url(#cLand)"></g>
+    <g id="relief"></g>
+    <g id="lVeil" clip-path="url(#cLand)"><path/></g>
+    <g id="lArea"></g>
+    <g id="lRoute"></g>
+    <g id="lNatLb"></g><g id="lPrefLb"></g><g id="lPlaceLb"></g><g id="lTerrLb"></g><g id="lRouteLb"></g>
+    <g id="lLead" pointer-events="none" fill="none"></g><g id="lSite"></g><g id="lSiteLb"></g>
+  </svg>
+  <div class="washi fiber"></div><div class="washi edge"></div>
+  <div id="card" aria-hidden="true"><b></b><span></span></div>
+  <div id="tools">
+    <button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zall" title="全国表示に戻す" aria-label="リセット（全国表示に戻す）">リセット</button>
+    <button id="zarea" aria-expanded="false" aria-controls="areaBox" title="地方を選んでズーム">地方</button>
+  </div>
+  <div id="areaBox" role="group" aria-label="地方を選んでズーム" hidden></div>
+  <div id="tip" hidden></div>
+  <details id="legend"><summary>凡例</summary><div id="lgIn"></div></details>
+  <output id="coord"></output>
+</main>
+
+<aside id="panel" aria-label="出来事の解説">
+  <div id="tabs" role="tablist" aria-label="解説の切り替え">
+    <button id="tE" role="tab" aria-controls="pE" aria-selected="true">出来事</button>
+    <button id="tR" role="tab" aria-controls="pR" aria-selected="false" tabindex="-1">都道府県</button>
+    <button id="tM" role="tab" aria-controls="pM" aria-selected="false" tabindex="-1">しおり</button>
+  </div>
+  <div id="pE" role="tabpanel" aria-labelledby="tE">
+  <div class="top"><div id="eraName"></div><div><div id="yr"></div><h2 id="ttl"></h2><div id="meta"><span id="cat" hidden></span><span id="imp"></span></div><button class="star" id="eStar" aria-pressed="false"><svg viewBox="0 0 16 18"><path d="M2 1.5h12v15l-6-4.6-6 4.6z"/></svg><span></span></button></div></div>
+  <p id="desc" class="clamp"></p>
+  <button id="evMore" aria-expanded="false" aria-controls="evFold">詳しく読む</button>
+  <div class="fold" id="evFold"><div><div class="maki" id="evDetail"></div></div></div>
+  <div id="sDetail" aria-live="polite" hidden></div>
+  <div id="secS"><h3>拠点</h3><div id="sites"></div></div>
+  <div id="secT"><h3>勢力・文化圏</h3><ul id="terrs"></ul></div>
+  <div id="secR"><h3>進軍・交流</h3><ul id="routes"></ul></div>
+  </div>
+  <div id="pR" role="tabpanel" aria-labelledby="tR" hidden>
+    <button id="rBack" hidden></button>
+    <h2 id="rName">都道府県タイムカプセル</h2>
+    <div><button class="star" id="rStar" aria-pressed="false" hidden><svg viewBox="0 0 16 18"><path d="M2 1.5h12v15l-6-4.6-6 4.6z"/></svg><span></span></button></div>
+    <p id="rLead">地図の都道府県をクリックすると、その土地の旧石器時代から現代までの歩みを縦の年表でたどれます。</p>
+    <div id="pick-r"><select id="rSel" aria-label="都道府県を選ぶ"></select><button id="rZoom" hidden>地図で拡大</button></div>
+    <p id="rNow" hidden></p>
+    <div id="rEmpty" class="empty" hidden></div>
+    <ul id="rList"></ul>
+    <p id="rNote" hidden></p>
+    <details id="prog"><summary></summary><div id="pgrid"></div></details>
+  </div>
+  <div id="pM" role="tabpanel" aria-labelledby="tM" hidden><div id="marks"></div></div>
+  <p id="note">勢力範囲は旧国をまとめた概略図で、実際の境界とは異なります。月は旧暦です。<br><span id="credit"></span></p>
+</aside>
+
+<nav id="time" aria-label="年表">
+  <div id="eras" role="group" aria-label="時代を選ぶ"></div>
+  <div class="row">
+    <div class="ctl">
+      <button id="prev" aria-label="前の出来事"><svg viewBox="0 0 18 18"><path d="M3 2h2v14H3zM16 2v14L6 9z"/></svg></button>
+      <button id="play" aria-label="自動再生"><svg viewBox="0 0 18 18"><path/></svg></button>
+      <button id="next" aria-label="次の出来事"><svg viewBox="0 0 18 18"><path d="M13 2h2v14h-2zM2 2v14l10-7z"/></svg></button>
+      <select id="speed" aria-label="再生の速さ"><option value="8000">ゆっくり</option><option value="5000" selected>標準</option><option value="2800">速い</option></select>
+    </div>
+    <div class="track"><div class="in"><input id="slider" type="range" min="0" step="1" aria-label="年号"><div id="ticks"></div></div></div>
+  </div>
+</nav>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- D3.js：CDN から読み込み、つながらないときは同梱のものを使う -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script>window.d3 || document.write('<script src="vendor/d3.min.js"><\/script>')</script>
+<script src="data/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
